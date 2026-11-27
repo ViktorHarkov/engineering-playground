@@ -32,23 +32,26 @@ To do the type check, use `npm run typecheck`.
 
 ## How to change the API
 
-The project uses the spec-first procedure. The file `openapi.yaml` is the source of the data shapes.
+This branch uses the code-first procedure. The TypeScript code is the source of the contract. The branch `main` shows the opposite procedure (spec-first) for the same API.
 
-1. Change `openapi.yaml`.
-2. Run `npm run generate`. This command makes `src/generated/api.ts` again.
-3. Run `npm run typecheck`. The type check shows the code that does not agree with the new contract.
+1. Change the interfaces in `src/task.ts` or the controller in `src/task-controller.ts`.
+2. Run `npm run generate`. This command makes `openapi.yaml` and `src/generated/routes.ts` again.
+3. Run `npm run typecheck`.
 
-Do not change `src/generated/api.ts` manually.
+Do not change `openapi.yaml` or `src/generated/routes.ts` manually.
 
 ## Structure
 
 | File | Contents |
 |---|---|
-| [`openapi.yaml`](openapi.yaml) | The API contract in the OpenAPI format |
-| [`src/generated/api.ts`](src/generated/api.ts) | The types that a tool generates from `openapi.yaml` |
-| [`src/task.ts`](src/task.ts) | The data shapes, with short names for the generated types |
+| [`src/task.ts`](src/task.ts) | The data shapes as interfaces. They are the source of the contract. |
+| [`src/task-controller.ts`](src/task-controller.ts) | The endpoints as methods of a class, with decorators for the path and the status codes |
 | [`src/task-repository.ts`](src/task-repository.ts) | The contract for the storage and an implementation in memory |
-| [`src/server.ts`](src/server.ts) | The HTTP server with the endpoints |
+| [`src/errors.ts`](src/errors.ts) | The errors that a controller can throw |
+| [`src/server.ts`](src/server.ts) | The HTTP server and the error handler |
+| [`openapi.yaml`](openapi.yaml) | The API contract. A tool generates it from the code. |
+| [`src/generated/routes.ts`](src/generated/routes.ts) | The routes and the input checks. A tool generates them from the code. |
+| [`tsoa.json`](tsoa.json) | The configuration of the generator |
 
 ## Topics
 
@@ -56,8 +59,8 @@ Do not change `src/generated/api.ts` manually.
 - TypeScript basics
 - Interfaces as contracts
 - APIs and OpenAPI
-- Spec-first: generated types from the OpenAPI file
+- Code-first: a generated OpenAPI file from interfaces and a controller
 
 ## Technology
 
-TypeScript, Node.js, Express, Swagger UI, openapi-typescript.
+TypeScript, Node.js, Express, Swagger UI, tsoa.

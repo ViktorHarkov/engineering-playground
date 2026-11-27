@@ -1,6 +1,6 @@
 # GitHub runs this check for each push and each pull request.
 # It installs the exact package versions in the lockfile, makes sure that the
-# generated types are current, and examines the types.
+# generated files are current, and examines the types.
 name: CI
 
 on:
@@ -18,9 +18,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Generate the types again. If the result is different from the file in
-      # the repository, the file is not current and the check fails.
+      # Generate the contract and the routes again. If the result is different
+      # from the files in the repository, they are not current and the check fails.
       - run: npm run generate
-      - run: git add --intent-to-add src/generated
-      - run: git diff --exit-code src/generated
+      - run: git add --intent-to-add src/generated openapi.yaml
+      - run: git diff --exit-code src/generated openapi.yaml
       - run: npm run typecheck

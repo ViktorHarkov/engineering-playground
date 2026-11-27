@@ -1,32 +1,91 @@
-# The API contract. It tells persons and tools which endpoints are
-# available, which data a client can send, and which data the API returns.
-openapi: 3.1.0
+openapi: 3.0.0
+components:
+  examples: {}
+  headers: {}
+  parameters: {}
+  requestBodies: {}
+  responses: {}
+  schemas:
+    Task:
+      description: A task as the API returns it.
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        title:
+          type: string
+          example: Buy food
+        done:
+          type: boolean
+          example: false
+      required:
+        - id
+        - title
+        - done
+      type: object
+      additionalProperties: false
+    ApiError:
+      description: The data that the API returns when a request is incorrect.
+      properties:
+        message:
+          type: string
+          example: Task not found
+      required:
+        - message
+      type: object
+      additionalProperties: false
+    NewTask:
+      description: The data that a client must send to create a task.
+      properties:
+        title:
+          type: string
+          example: Buy food
+          minLength: 1
+          pattern: \S
+      required:
+        - title
+      type: object
+      additionalProperties: false
+    TaskUpdate:
+      description: The fields of a task that a client can change. Each field is optional.
+      properties:
+        title:
+          type: string
+          example: Buy more food
+          minLength: 1
+          pattern: \S
+        done:
+          type: boolean
+          example: true
+      type: object
+      additionalProperties: false
+  securitySchemes: {}
 info:
   title: Task API
   version: 0.1.0
   description: A small learning API that manages tasks.
-
+  license:
+    name: MIT
+  contact: {}
 paths:
   /tasks:
     get:
-      summary: Get all tasks
+      operationId: GetTasks
       responses:
         "200":
-          description: The list of all tasks
+          description: Ok
           content:
             application/json:
               schema:
-                type: array
                 items:
                   $ref: "#/components/schemas/Task"
+                type: array
+      description: Get all tasks
+      security: []
+      parameters: []
     post:
-      summary: Create a task
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/NewTask"
+      operationId: CreateTask
       responses:
         "201":
           description: The new task
@@ -39,43 +98,22 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-
-  /tasks/{id}:
-    # This parameter applies to all operations of this path.
-    parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: integer
-    get:
-      summary: Get one task
-      responses:
-        "200":
-          description: The task
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Task"
-        "404":
-          description: The task does not exist
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-    patch:
-      summary: Change a task
-      description: Send only the fields that you want to change.
+                $ref: "#/components/schemas/ApiError"
+      description: Create a task
+      security: []
+      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TaskUpdate"
+              $ref: "#/components/schemas/NewTask"
+  /tasks/{id}:
+    get:
+      operationId: GetTask
       responses:
         "200":
-          description: The changed task
+          description: Ok
           content:
             application/json:
               schema:
@@ -85,63 +123,83 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/ApiError"
         "404":
           description: The task does not exist
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/ApiError"
+      description: Get one task
+      security: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: int32
+            type: integer
+    patch:
+      operationId: UpdateTask
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400":
+          description: The input is incorrect
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: The task does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      description: Change a task. Send only the fields that you want to change.
+      security: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: int32
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
     delete:
-      summary: Delete a task
+      operationId: DeleteTask
       responses:
         "204":
           description: The task is deleted. The response has no data.
+        "400":
+          description: The input is incorrect
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "404":
           description: The task does not exist
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-
-components:
-  schemas:
-    Task:
-      type: object
-      required: [id, title, done]
-      properties:
-        id:
-          type: integer
-          example: 1
-        title:
-          type: string
-          example: Buy food
-        done:
-          type: boolean
-          example: false
-    NewTask:
-      type: object
-      required: [title]
-      properties:
-        title:
-          type: string
-          minLength: 1
-          example: Buy food
-    TaskUpdate:
-      type: object
-      minProperties: 1
-      properties:
-        title:
-          type: string
-          minLength: 1
-          example: Buy more food
-        done:
-          type: boolean
-          example: true
-    Error:
-      type: object
-      required: [message]
-      properties:
-        message:
-          type: string
-          example: Task not found
+                $ref: "#/components/schemas/ApiError"
+      description: Delete a task
+      security: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: int32
+            type: integer
+servers:
+  - url: /
