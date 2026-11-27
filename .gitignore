@@ -1,0 +1,7 @@
+node_modules/
+
+# Personal learning notes. They stay on this computer only.
+docs/
+
+# Personal Claude Code settings
+.claude/settings.local.json
