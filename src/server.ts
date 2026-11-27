@@ -4,6 +4,7 @@ import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { parse } from "yaml";
 import { InMemoryTaskRepository } from "./task-repository.ts";
+import type { ApiError } from "./task.ts";
 import type { TaskRepository } from "./task-repository.ts";
 
 const app = express();
@@ -20,7 +21,8 @@ app.get("/tasks", (_req, res) => {
 app.get("/tasks/:id", (req, res) => {
   const task = tasks.findById(Number(req.params.id));
   if (!task) {
-    res.status(404).json({ message: "Task not found" });
+    const error: ApiError = { message: "Task not found" };
+    res.status(404).json(error);
     return;
   }
   res.json(task);
@@ -30,7 +32,8 @@ app.post("/tasks", (req, res) => {
   // Do not trust external data. Examine the data before you use it.
   const title: unknown = req.body?.title;
   if (typeof title !== "string" || title.trim() === "") {
-    res.status(400).json({ message: "title must be a text that is not empty" });
+    const error: ApiError = { message: "title must be a text that is not empty" };
+    res.status(400).json(error);
     return;
   }
   res.status(201).json(tasks.create({ title: title.trim() }));

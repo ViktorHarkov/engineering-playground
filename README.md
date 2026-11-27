@@ -28,12 +28,23 @@ npm run dev
 
 To do the type check, use `npm run typecheck`.
 
+## How to change the API
+
+The project uses the spec-first procedure. The file `openapi.yaml` is the source of the data shapes.
+
+1. Change `openapi.yaml`.
+2. Run `npm run generate`. This command makes `src/generated/api.ts` again.
+3. Run `npm run typecheck`. The type check shows the code that does not agree with the new contract.
+
+Do not change `src/generated/api.ts` manually.
+
 ## Structure
 
 | File | Contents |
 |---|---|
 | [`openapi.yaml`](openapi.yaml) | The API contract in the OpenAPI format |
-| [`src/task.ts`](src/task.ts) | The data shapes as interfaces |
+| [`src/generated/api.ts`](src/generated/api.ts) | The types that a tool generates from `openapi.yaml` |
+| [`src/task.ts`](src/task.ts) | The data shapes, with short names for the generated types |
 | [`src/task-repository.ts`](src/task-repository.ts) | The contract for the storage and an implementation in memory |
 | [`src/server.ts`](src/server.ts) | The HTTP server with the endpoints |
 
@@ -43,7 +54,8 @@ To do the type check, use `npm run typecheck`.
 - TypeScript basics
 - Interfaces as contracts
 - APIs and OpenAPI
+- Spec-first: generated types from the OpenAPI file
 
 ## Technology
 
-TypeScript, Node.js, Express, Swagger UI.
+TypeScript, Node.js, Express, Swagger UI, openapi-typescript.
