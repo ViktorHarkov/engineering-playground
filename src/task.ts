@@ -9,5 +9,8 @@ export type Task = components["schemas"]["Task"];
 /** The data that a client must send to create a task. */
 export type NewTask = components["schemas"]["NewTask"];
 
+/** The fields of a task that a client can change. Each field is optional. */
+export type TaskUpdate = components["schemas"]["TaskUpdate"];
+
 /** The data that the API returns when a request is incorrect. */
 export type ApiError = components["schemas"]["Error"];

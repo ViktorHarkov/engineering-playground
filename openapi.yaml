@@ -42,14 +42,15 @@ paths:
                 $ref: "#/components/schemas/Error"
 
   /tasks/{id}:
+    # This parameter applies to all operations of this path.
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
     get:
       summary: Get one task
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
       responses:
         "200":
           description: The task
@@ -57,6 +58,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Task"
+        "404":
+          description: The task does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      summary: Change a task
+      description: Send only the fields that you want to change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: The changed task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400":
+          description: The input is incorrect
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The task does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      summary: Delete a task
+      responses:
+        "204":
+          description: The task is deleted. The response has no data.
         "404":
           description: The task does not exist
           content:
@@ -87,6 +127,17 @@ components:
           type: string
           minLength: 1
           example: Buy food
+    TaskUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: Buy more food
+        done:
+          type: boolean
+          example: true
     Error:
       type: object
       required: [message]

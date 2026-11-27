@@ -11,6 +11,8 @@ The first part is a small HTTP API that manages tasks.
 | `GET /tasks` | Gets all tasks. |
 | `GET /tasks/{id}` | Gets one task. |
 | `POST /tasks` | Creates a task. |
+| `PATCH /tasks/{id}` | Changes the title or the status of a task. |
+| `DELETE /tasks/{id}` | Deletes a task. |
 
 The tasks are in memory. When you start the server again, the tasks are gone.
 

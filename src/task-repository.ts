@@ -1,4 +1,4 @@
-import type { NewTask, Task } from "./task.ts";
+import type { NewTask, Task, TaskUpdate } from "./task.ts";
 
 // The interface is a contract. It specifies WHAT a task storage must do,
 // but not HOW. The server knows only this contract.
@@ -6,6 +6,10 @@ export interface TaskRepository {
   findAll(): Task[];
   findById(id: number): Task | undefined;
   create(newTask: NewTask): Task;
+  /** Returns the changed task, or undefined if the task does not exist. */
+  update(id: number, changes: TaskUpdate): Task | undefined;
+  /** Returns true if the task existed and is now deleted. */
+  delete(id: number): boolean;
 }
 
 // One implementation of the contract. The tasks are in an array in memory.
@@ -29,5 +33,29 @@ export class InMemoryTaskRepository implements TaskRepository {
     this.nextId += 1;
     this.tasks.push(task);
     return task;
+  }
+
+  update(id: number, changes: TaskUpdate): Task | undefined {
+    const task = this.findById(id);
+    if (!task) {
+      return undefined;
+    }
+    // Change only the fields that the client sent.
+    if (changes.title !== undefined) {
+      task.title = changes.title;
+    }
+    if (changes.done !== undefined) {
+      task.done = changes.done;
+    }
+    return task;
+  }
+
+  delete(id: number): boolean {
+    const index = this.tasks.findIndex((task) => task.id === id);
+    if (index === -1) {
+      return false; // findIndex returns -1 when it finds nothing
+    }
+    this.tasks.splice(index, 1); // remove 1 element at this position
+    return true;
   }
 }
