@@ -40,6 +40,8 @@ This branch uses the code-first procedure. The TypeScript code is the source of 
 
 Do not change `openapi.yaml` or `src/generated/routes.ts` manually.
 
+Note: The generator `tsoa` has the version `7.0.0-rc.0`. This is a release candidate, not a final release. It is the version that `npm` installs by default at this time.
+
 ## Structure
 
 | File | Contents |
