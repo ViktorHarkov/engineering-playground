@@ -40,6 +40,12 @@ The project uses the spec-first procedure. The file `openapi.yaml` is the source
 
 Do not change `src/generated/api.ts` manually.
 
+## The other procedure: code-first
+
+The branch [`code-first`](https://github.com/ViktorHarkov/engineering-playground/tree/code-first) contains the same API with the opposite procedure. There, the TypeScript interfaces and a controller are the source, and a tool generates `openapi.yaml` from them.
+
+To see the differences, use the [comparison of the two branches](https://github.com/ViktorHarkov/engineering-playground/compare/main...code-first).
+
 ## Structure
 
 | File | Contents |
